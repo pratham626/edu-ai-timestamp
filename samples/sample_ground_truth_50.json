@@ -1,0 +1,1302 @@
+[
+  {
+    "external_id": "EVAL-001",
+    "filename": "eval_video_001.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 337.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 309.0,
+    "outro_start": 309.0,
+    "outro_end": 337.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 154.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 154.5,
+        "end_time": 309.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-002",
+    "filename": "eval_video_002.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 374.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 346.0,
+    "outro_start": 346.0,
+    "outro_end": 374.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 202.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 202.0,
+        "end_time": 346.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-003",
+    "filename": "eval_video_003.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 411.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 383.0,
+    "outro_start": 383.0,
+    "outro_end": 411.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 201.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 201.0,
+        "end_time": 383.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-004",
+    "filename": "eval_video_004.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 448.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 420.0,
+    "outro_start": 420.0,
+    "outro_end": 448.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 210.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 210.0,
+        "end_time": 420.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-005",
+    "filename": "eval_video_005.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 485.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 485.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 252.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 252.0,
+        "end_time": 485.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-006",
+    "filename": "eval_video_006.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 522.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 494.0,
+    "outro_start": 494.0,
+    "outro_end": 522.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 247.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 247.0,
+        "end_time": 494.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-007",
+    "filename": "eval_video_007.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 559.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 531.0,
+    "outro_start": 531.0,
+    "outro_end": 559.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 294.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 294.5,
+        "end_time": 531.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-008",
+    "filename": "eval_video_008.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 596.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 568.0,
+    "outro_start": 568.0,
+    "outro_end": 596.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 293.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 293.5,
+        "end_time": 568.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-009",
+    "filename": "eval_video_009.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 633.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 605.0,
+    "outro_start": 605.0,
+    "outro_end": 633.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 302.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 302.5,
+        "end_time": 605.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-010",
+    "filename": "eval_video_010.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 670.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 670.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 344.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 344.5,
+        "end_time": 670.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-011",
+    "filename": "eval_video_011.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 707.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 679.0,
+    "outro_start": 679.0,
+    "outro_end": 707.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 339.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 339.5,
+        "end_time": 679.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-012",
+    "filename": "eval_video_012.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 324.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 296.0,
+    "outro_start": 296.0,
+    "outro_end": 324.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 177.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 177.0,
+        "end_time": 296.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-013",
+    "filename": "eval_video_013.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 361.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 333.0,
+    "outro_start": 333.0,
+    "outro_end": 361.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 176.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 176.0,
+        "end_time": 333.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-014",
+    "filename": "eval_video_014.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 398.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 370.0,
+    "outro_start": 370.0,
+    "outro_end": 398.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 185.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 185.0,
+        "end_time": 370.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-015",
+    "filename": "eval_video_015.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 435.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 435.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 227.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 227.0,
+        "end_time": 435.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-016",
+    "filename": "eval_video_016.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 472.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 444.0,
+    "outro_start": 444.0,
+    "outro_end": 472.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 222.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 222.0,
+        "end_time": 444.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-017",
+    "filename": "eval_video_017.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 509.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 481.0,
+    "outro_start": 481.0,
+    "outro_end": 509.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 269.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 269.5,
+        "end_time": 481.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-018",
+    "filename": "eval_video_018.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 546.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 518.0,
+    "outro_start": 518.0,
+    "outro_end": 546.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 268.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 268.5,
+        "end_time": 518.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-019",
+    "filename": "eval_video_019.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 583.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 555.0,
+    "outro_start": 555.0,
+    "outro_end": 583.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 277.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 277.5,
+        "end_time": 555.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-020",
+    "filename": "eval_video_020.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 620.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 620.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 319.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 319.5,
+        "end_time": 620.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-021",
+    "filename": "eval_video_021.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 657.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 629.0,
+    "outro_start": 629.0,
+    "outro_end": 657.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 314.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 314.5,
+        "end_time": 629.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-022",
+    "filename": "eval_video_022.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 694.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 666.0,
+    "outro_start": 666.0,
+    "outro_end": 694.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 362.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 362.0,
+        "end_time": 666.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-023",
+    "filename": "eval_video_023.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 311.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 283.0,
+    "outro_start": 283.0,
+    "outro_end": 311.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 151.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 151.0,
+        "end_time": 283.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-024",
+    "filename": "eval_video_024.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 348.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 320.0,
+    "outro_start": 320.0,
+    "outro_end": 348.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 160.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 160.0,
+        "end_time": 320.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-025",
+    "filename": "eval_video_025.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 385.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 385.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 202.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 202.0,
+        "end_time": 385.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-026",
+    "filename": "eval_video_026.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 422.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 394.0,
+    "outro_start": 394.0,
+    "outro_end": 422.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 197.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 197.0,
+        "end_time": 394.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-027",
+    "filename": "eval_video_027.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 459.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 431.0,
+    "outro_start": 431.0,
+    "outro_end": 459.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 244.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 244.5,
+        "end_time": 431.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-028",
+    "filename": "eval_video_028.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 496.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 468.0,
+    "outro_start": 468.0,
+    "outro_end": 496.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 243.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 243.5,
+        "end_time": 468.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-029",
+    "filename": "eval_video_029.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 533.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 505.0,
+    "outro_start": 505.0,
+    "outro_end": 533.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 252.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 252.5,
+        "end_time": 505.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-030",
+    "filename": "eval_video_030.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 570.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 570.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 294.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 294.5,
+        "end_time": 570.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-031",
+    "filename": "eval_video_031.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 607.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 579.0,
+    "outro_start": 579.0,
+    "outro_end": 607.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 289.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 289.5,
+        "end_time": 579.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-032",
+    "filename": "eval_video_032.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 644.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 616.0,
+    "outro_start": 616.0,
+    "outro_end": 644.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 337.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 337.0,
+        "end_time": 616.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-033",
+    "filename": "eval_video_033.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 681.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 653.0,
+    "outro_start": 653.0,
+    "outro_end": 681.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 336.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 336.0,
+        "end_time": 653.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-034",
+    "filename": "eval_video_034.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 718.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 690.0,
+    "outro_start": 690.0,
+    "outro_end": 718.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 345.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 345.0,
+        "end_time": 690.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-035",
+    "filename": "eval_video_035.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 335.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 335.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 177.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 177.0,
+        "end_time": 335.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-036",
+    "filename": "eval_video_036.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 372.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 344.0,
+    "outro_start": 344.0,
+    "outro_end": 372.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 172.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 172.0,
+        "end_time": 344.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-037",
+    "filename": "eval_video_037.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 409.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 381.0,
+    "outro_start": 381.0,
+    "outro_end": 409.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 219.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 219.5,
+        "end_time": 381.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-038",
+    "filename": "eval_video_038.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 446.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 418.0,
+    "outro_start": 418.0,
+    "outro_end": 446.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 218.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 218.5,
+        "end_time": 418.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-039",
+    "filename": "eval_video_039.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 483.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 455.0,
+    "outro_start": 455.0,
+    "outro_end": 483.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 227.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 227.5,
+        "end_time": 455.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-040",
+    "filename": "eval_video_040.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 520.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 520.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 269.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 269.5,
+        "end_time": 520.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-041",
+    "filename": "eval_video_041.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 557.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 529.0,
+    "outro_start": 529.0,
+    "outro_end": 557.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 264.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 264.5,
+        "end_time": 529.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-042",
+    "filename": "eval_video_042.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 594.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 566.0,
+    "outro_start": 566.0,
+    "outro_end": 594.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 312.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 312.0,
+        "end_time": 566.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-043",
+    "filename": "eval_video_043.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 631.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 603.0,
+    "outro_start": 603.0,
+    "outro_end": 631.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 311.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 311.0,
+        "end_time": 603.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-044",
+    "filename": "eval_video_044.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 668.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 640.0,
+    "outro_start": 640.0,
+    "outro_end": 668.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 320.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 320.0,
+        "end_time": 640.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-045",
+    "filename": "eval_video_045.mp4",
+    "language": "hi-en",
+    "subject": "Physics",
+    "duration_seconds": 705.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 705.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 362.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 362.0,
+        "end_time": 705.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-046",
+    "filename": "eval_video_046.mp4",
+    "language": "en",
+    "subject": "Chemistry",
+    "duration_seconds": 322.0,
+    "scenario": "no_intro",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 294.0,
+    "outro_start": 294.0,
+    "outro_end": 322.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 147.0
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 147.0,
+        "end_time": 294.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-047",
+    "filename": "eval_video_047.mp4",
+    "language": "hi",
+    "subject": "Biology",
+    "duration_seconds": 359.0,
+    "scenario": "long_intro",
+    "intro_start": 0.0,
+    "intro_end": 58.0,
+    "main_content_start": 58.0,
+    "main_content_end": 331.0,
+    "outro_start": 331.0,
+    "outro_end": 359.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 58.0,
+        "end_time": 194.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 194.5,
+        "end_time": 331.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-048",
+    "filename": "eval_video_048.mp4",
+    "language": "hi-en",
+    "subject": "History",
+    "duration_seconds": 396.0,
+    "scenario": "animated_intro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 368.0,
+    "outro_start": 368.0,
+    "outro_end": 396.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 193.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 193.5,
+        "end_time": 368.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-049",
+    "filename": "eval_video_049.mp4",
+    "language": "en",
+    "subject": "Science",
+    "duration_seconds": 433.0,
+    "scenario": "direct_teaching",
+    "intro_start": null,
+    "intro_end": null,
+    "main_content_start": 0.0,
+    "main_content_end": 405.0,
+    "outro_start": 405.0,
+    "outro_end": 433.0,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 0.0,
+        "end_time": 202.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 202.5,
+        "end_time": 405.0
+      }
+    ]
+  },
+  {
+    "external_id": "EVAL-050",
+    "filename": "eval_video_050.mp4",
+    "language": "hi",
+    "subject": "Mathematics",
+    "duration_seconds": 470.0,
+    "scenario": "no_spoken_outro",
+    "intro_start": 0.0,
+    "intro_end": 19.0,
+    "main_content_start": 19.0,
+    "main_content_end": 470.0,
+    "outro_start": null,
+    "outro_end": null,
+    "topics": [
+      {
+        "title": "Core Concept & Definition",
+        "start_time": 19.0,
+        "end_time": 244.5
+      },
+      {
+        "title": "Worked Examples & Applications",
+        "start_time": 244.5,
+        "end_time": 470.0
+      }
+    ]
+  }
+]
