@@ -10,7 +10,13 @@ import {
   AlertTriangle,
   Play,
 } from "lucide-react";
-import { api, formatDuration } from "../api/client";
+import {
+  api,
+  formatAdaptiveTimestamp,
+  formatDuration,
+  isValidFlexibleTimestampOrEmpty,
+  parseFlexibleTimestampToSeconds,
+} from "../api/client";
 import { StatusBadge } from "../components/StatusBadge";
 import { TimelineEditor } from "../components/TimelineEditor";
 
@@ -28,6 +34,16 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
   // Editable review state
   const [reviewerName, setReviewerName] = useState("Academic Reviewer");
   const [notes, setNotes] = useState("");
+  const [correctionReason, setCorrectionReason] = useState("");
+  const [feedbackValidationStatus, setFeedbackValidationStatus] = useState("validated");
+  const [datasetSplit, setDatasetSplit] = useState("train");
+  const [metadataForm, setMetadataForm] = useState({
+    class_name: "",
+    subject: "",
+    chapter: "",
+    language: "",
+    medium: "",
+  });
   const [boundariesForm, setBoundariesForm] = useState({
     intro_start: "",
     intro_end: "",
@@ -36,7 +52,9 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
     outro_start: "",
     outro_end: "",
   });
+  const [boundaryErrors, setBoundaryErrors] = useState({});
   const [topicsForm, setTopicsForm] = useState([]);
+  const [segmentEdits, setSegmentEdits] = useState({});
 
   const loadReport = async () => {
     setLoading(true);
@@ -48,13 +66,23 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
         setError(data.video.error_message);
       }
       const eff = data.effective_boundaries;
+      const vidDur = data.video?.duration_seconds || 0;
+      setMetadataForm({
+        class_name: data.video?.class_name || "",
+        subject: data.video?.subject || "",
+        chapter: data.video?.chapter || "",
+        language: data.video?.language || "",
+        medium: data.video?.medium || "",
+      });
+      setSegmentEdits({});
+      setBoundaryErrors({});
       setBoundariesForm({
-        intro_start: eff.intro?.start_time ?? "",
-        intro_end: eff.intro?.end_time ?? "",
-        main_content_start: eff.main_content?.start_time ?? "",
-        main_content_end: eff.main_content?.end_time ?? "",
-        outro_start: eff.outro?.start_time ?? "",
-        outro_end: eff.outro?.end_time ?? "",
+        intro_start: formatAdaptiveTimestamp(eff.intro?.start_time, vidDur),
+        intro_end: formatAdaptiveTimestamp(eff.intro?.end_time, vidDur),
+        main_content_start: formatAdaptiveTimestamp(eff.main_content?.start_time, vidDur),
+        main_content_end: formatAdaptiveTimestamp(eff.main_content?.end_time, vidDur),
+        outro_start: formatAdaptiveTimestamp(eff.outro?.start_time, vidDur),
+        outro_end: formatAdaptiveTimestamp(eff.outro?.end_time, vidDur),
       });
       setTopicsForm(
         (data.topics || []).map((t) => ({
@@ -110,23 +138,79 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
     }
   };
 
+  const handleBoundaryChange = (key, rawValue) => {
+    setBoundariesForm((prev) => ({ ...prev, [key]: rawValue }));
+    setBoundaryErrors((prev) => {
+      const next = { ...prev };
+      if (!isValidFlexibleTimestampOrEmpty(rawValue)) {
+        next[key] = "Use MM:SS or HH:MM:SS";
+      } else {
+        delete next[key];
+      }
+      return next;
+    });
+  };
+
   const handleReviewAction = async (decision) => {
     setError("");
     setStatusMsg("");
     try {
-      const toNum = (v) => (v === "" || v === null || v === undefined ? null : Number(v));
       const payload = {
         reviewer_name: reviewerName,
         decision,
         notes,
+        correction_reason: correctionReason || notes || undefined,
+        validation_status: feedbackValidationStatus,
+        dataset_split: datasetSplit,
       };
       if (decision === "corrected") {
-        payload.intro_start = toNum(boundariesForm.intro_start);
-        payload.intro_end = toNum(boundariesForm.intro_end);
-        payload.main_content_start = toNum(boundariesForm.main_content_start);
-        payload.main_content_end = toNum(boundariesForm.main_content_end);
-        payload.outro_start = toNum(boundariesForm.outro_start);
-        payload.outro_end = toNum(boundariesForm.outro_end);
+        const introStart = parseFlexibleTimestampToSeconds(boundariesForm.intro_start, "Intro Start");
+        const introEnd = parseFlexibleTimestampToSeconds(boundariesForm.intro_end, "Intro End");
+        const mainStart = parseFlexibleTimestampToSeconds(boundariesForm.main_content_start, "Main Start");
+        const mainEnd = parseFlexibleTimestampToSeconds(boundariesForm.main_content_end, "Main End");
+        const outroStart = parseFlexibleTimestampToSeconds(boundariesForm.outro_start, "Outro Start");
+        const outroEnd = parseFlexibleTimestampToSeconds(boundariesForm.outro_end, "Outro End");
+
+        if (introStart !== null && introEnd !== null && introEnd < introStart) {
+          throw new Error("Intro End must be greater than or equal to Intro Start.");
+        }
+        if (mainStart !== null && mainEnd !== null && mainEnd <= mainStart) {
+          throw new Error("Main End must be greater than Main Start.");
+        }
+        if (outroStart !== null && outroEnd !== null && outroEnd < outroStart) {
+          throw new Error("Outro End must be greater than or equal to Outro Start.");
+        }
+
+        const maxDur = report?.video?.duration_seconds || mediaDuration;
+        if (maxDur && Number.isFinite(maxDur)) {
+          const checks = [
+            ["Intro Start", introStart],
+            ["Intro End", introEnd],
+            ["Main Start", mainStart],
+            ["Main End", mainEnd],
+            ["Outro Start", outroStart],
+            ["Outro End", outroEnd],
+          ];
+          for (const [label, sec] of checks) {
+            if (sec !== null && sec > Math.ceil(maxDur) + 1) {
+              throw new Error(
+                `${label} (${formatAdaptiveTimestamp(sec, maxDur)}) exceeds video duration (${formatAdaptiveTimestamp(maxDur, maxDur)}).`
+              );
+            }
+          }
+        }
+
+        payload.intro_start = introStart;
+        payload.intro_end = introEnd;
+        payload.main_content_start = mainStart;
+        payload.main_content_end = mainEnd;
+        payload.outro_start = outroStart;
+        payload.outro_end = outroEnd;
+        payload.class_name = metadataForm.class_name;
+        payload.subject = metadataForm.subject;
+        payload.chapter = metadataForm.chapter;
+        payload.language = metadataForm.language;
+        payload.medium = metadataForm.medium;
         payload.topics = topicsForm.map((t) => ({
           topic_number: Number(t.topic_number),
           title: t.title,
@@ -134,9 +218,13 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
           end_time: Number(t.end_time),
           description: t.description,
         }));
+        const segEditList = Object.values(segmentEdits);
+        if (segEditList.length > 0) {
+          payload.segment_corrections = segEditList;
+        }
       }
-      await api.submitReview(videoId, payload);
-      setStatusMsg(`Saved review decision: ${decision}. Original AI baseline preserved in history.`);
+      const res = await api.submitReview(videoId, payload);
+      setStatusMsg(res.feedback_message || `Saved review decision: ${decision}. Original AI baseline preserved in history.`);
       await loadReport();
     } catch (err) {
       setError(err.message);
@@ -281,31 +369,62 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
             ].map((sec) => {
               const cur = eff[sec.key];
               const orig = ai[sec.key];
+              const secConf = cur?.confidence;
+              const secEv = cur?.evidence || [];
               return (
-                <div key={sec.key} className={`p-3 rounded-lg border ${sec.color} flex items-center justify-between`}>
-                  <div>
-                    <p className="text-xs font-semibold text-navy-900">{sec.label}</p>
-                    <p className="text-xs text-slate-600 font-mono mt-0.5">
-                      {cur?.duration > 0
-                        ? `${formatDuration(cur.start_time)} → ${formatDuration(cur.end_time)} (${formatDuration(cur.duration)})`
-                        : isCompleted
-                        ? "Not Present"
-                        : "Pending analysis"}
-                    </p>
-                    {orig && cur && (orig.start_time !== cur.start_time || orig.end_time !== cur.end_time) && (
-                      <p className="text-[10px] text-slate-400 font-mono">
-                        Original AI: {formatDuration(orig.start_time)} → {formatDuration(orig.end_time)}
+                <div key={sec.key} className={`p-3 rounded-lg border ${sec.color} space-y-1.5`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-xs font-semibold text-navy-900">{sec.label}</p>
+                        {secConf !== null && secConf !== undefined && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/80 border border-slate-200 text-slate-700">
+                            {(secConf * 100).toFixed(0)}% conf
+                          </span>
+                        )}
+                        {cur?.uncertain && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
+                            Uncertain — verify
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-600 font-mono mt-0.5">
+                        {cur?.duration > 0
+                          ? `${formatAdaptiveTimestamp(cur.start_time, effectiveDuration)} → ${formatAdaptiveTimestamp(cur.end_time, effectiveDuration)} (${formatAdaptiveTimestamp(cur.duration, effectiveDuration)})`
+                          : isCompleted
+                          ? "Not detected"
+                          : "Pending analysis"}
                       </p>
+                      {orig && cur && (orig.start_time !== cur.start_time || orig.end_time !== cur.end_time) && (
+                        <p className="text-[10px] text-slate-400 font-mono">
+                          Original AI:{" "}
+                          {orig.duration > 0
+                            ? `${formatAdaptiveTimestamp(orig.start_time, effectiveDuration)} → ${formatAdaptiveTimestamp(orig.end_time, effectiveDuration)}`
+                            : "Not detected"}
+                        </p>
+                      )}
+                    </div>
+                    {cur?.start_time !== null && cur?.start_time !== undefined && (
+                      <button
+                        onClick={() => seekTo(cur.start_time)}
+                        className="p-1.5 rounded-lg bg-white border border-slate-200 text-blue-600 hover:bg-blue-50 shrink-0"
+                        title="Jump to start"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                      </button>
                     )}
                   </div>
-                  {cur?.start_time !== null && cur?.start_time !== undefined && (
-                    <button
-                      onClick={() => seekTo(cur.start_time)}
-                      className="p-1.5 rounded-lg bg-white border border-slate-200 text-blue-600 hover:bg-blue-50"
-                      title="Jump to start"
-                    >
-                      <Play className="w-3.5 h-3.5" />
-                    </button>
+                  {secEv.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {secEv.map((item, i) => (
+                        <span
+                          key={i}
+                          className="text-[10px] px-1.5 py-0.5 rounded bg-white/75 border border-slate-200 text-slate-600"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
                   )}
                 </div>
               );
@@ -415,21 +534,52 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             {[
-              { key: "intro_start", label: "Intro Start (s)" },
-              { key: "intro_end", label: "Intro End (s)" },
-              { key: "main_content_start", label: "Main Start (s)" },
-              { key: "main_content_end", label: "Main End (s)" },
-              { key: "outro_start", label: "Outro Start (s)" },
-              { key: "outro_end", label: "Outro End (s)" },
+              { key: "intro_start", label: `Intro Start (${effectiveDuration >= 3600 ? "HH:MM:SS" : "MM:SS"})` },
+              { key: "intro_end", label: `Intro End (${effectiveDuration >= 3600 ? "HH:MM:SS" : "MM:SS"})` },
+              { key: "main_content_start", label: `Main Start (${effectiveDuration >= 3600 ? "HH:MM:SS" : "MM:SS"})` },
+              { key: "main_content_end", label: `Main End (${effectiveDuration >= 3600 ? "HH:MM:SS" : "MM:SS"})` },
+              { key: "outro_start", label: `Outro Start (${effectiveDuration >= 3600 ? "HH:MM:SS" : "MM:SS"})` },
+              { key: "outro_end", label: `Outro End (${effectiveDuration >= 3600 ? "HH:MM:SS" : "MM:SS"})` },
             ].map((f) => (
               <label key={f.key} className="block">
                 <span className="text-slate-600 font-medium">{f.label}</span>
                 <input
-                  type="number"
-                  step="0.1"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder={effectiveDuration >= 3600 ? "HH:MM:SS" : "MM:SS"}
                   value={boundariesForm[f.key]}
-                  onChange={(e) => setBoundariesForm((b) => ({ ...b, [f.key]: e.target.value }))}
-                  className="w-full mt-1 border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono"
+                  onChange={(e) => handleBoundaryChange(f.key, e.target.value)}
+                  className={`w-full mt-1 border rounded-lg px-2.5 py-1.5 font-mono ${
+                    boundaryErrors[f.key]
+                      ? "border-red-400 bg-red-50 text-red-900 focus:outline-none focus:ring-1 focus:ring-red-400"
+                      : "border-slate-300"
+                  }`}
+                />
+                {boundaryErrors[f.key] && (
+                  <span className="block text-[10px] text-red-600 mt-0.5">{boundaryErrors[f.key]}</span>
+                )}
+              </label>
+            ))}
+          </div>
+          <p className="text-[11px] text-slate-400 -mt-2">
+            Supports both <span className="font-mono">MM:SS</span> (e.g. <span className="font-mono">05:20</span>) and <span className="font-mono">HH:MM:SS</span> (e.g. <span className="font-mono">01:05:00</span>), with optional fractional seconds. Stored internally in numeric seconds.
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs border-t border-slate-100 pt-3">
+            {[
+              { key: "class_name", label: "Class" },
+              { key: "subject", label: "Subject" },
+              { key: "chapter", label: "Chapter" },
+              { key: "language", label: "Language" },
+              { key: "medium", label: "Medium" },
+            ].map((mf) => (
+              <label key={mf.key} className="block">
+                <span className="text-slate-600 font-medium">{mf.label}</span>
+                <input
+                  value={metadataForm[mf.key]}
+                  onChange={(e) => setMetadataForm((m) => ({ ...m, [mf.key]: e.target.value }))}
+                  placeholder={`Correct ${mf.label}`}
+                  className="w-full mt-0.5 border border-slate-300 rounded-lg px-2 py-1"
                 />
               </label>
             ))}
@@ -441,6 +591,36 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
             onChange={(e) => setReviewerName(e.target.value)}
             className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
           />
+          <input
+            placeholder="Correction Reason (helps Qwen3 feedback learning)..."
+            value={correctionReason}
+            onChange={(e) => setCorrectionReason(e.target.value)}
+            className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+          />
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <label className="block">
+              <span className="text-slate-600 font-medium">Feedback Validation</span>
+              <select
+                value={feedbackValidationStatus}
+                onChange={(e) => setFeedbackValidationStatus(e.target.value)}
+                className="w-full mt-0.5 border border-slate-300 rounded-lg px-2 py-1.5 bg-white"
+              >
+                <option value="validated">Validated (Eligible for Learning)</option>
+                <option value="pending_validation">Pending Validation</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-slate-600 font-medium">Evaluation Split</span>
+              <select
+                value={datasetSplit}
+                onChange={(e) => setDatasetSplit(e.target.value)}
+                className="w-full mt-0.5 border border-slate-300 rounded-lg px-2 py-1.5 bg-white"
+              >
+                <option value="train">Training Feedback</option>
+                <option value="holdout_validation">Holdout Validation</option>
+              </select>
+            </label>
+          </div>
           <textarea
             rows={2}
             placeholder="Review notes..."
@@ -451,7 +631,7 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
 
           <div className="grid grid-cols-2 gap-2">
             <button
-              disabled={!isCompleted}
+              disabled={!isCompleted || Object.keys(boundaryErrors).length > 0}
               onClick={() => handleReviewAction("corrected")}
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 disabled:opacity-40"
             >
@@ -490,36 +670,114 @@ export function VideoReportPage({ videoId, onBack, onNavigateSettings }) {
             <p className="text-sm text-slate-500">No transcript available yet.</p>
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
-              {report.transcript.segments.map((seg) => (
-                <div
-                  key={seg.id}
-                  onClick={() => seekTo(seg.start_time)}
-                  className="p-2.5 rounded-lg border border-slate-100 hover:bg-blue-50/40 cursor-pointer flex items-start gap-3"
-                >
-                  <span className="font-mono text-xs text-blue-600 shrink-0 pt-0.5">
-                    {formatDuration(seg.start_time)}
-                  </span>
-                  <div className="flex-1">
-                    <p className="text-sm text-navy-900">{seg.text}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      {seg.classification_label && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                          {seg.classification_label}
-                        </span>
+              {report.transcript.segments.map((seg) => {
+                const edit = segmentEdits[seg.segment_index] || {};
+                const activeLabel = edit.classification_label ?? seg.human_corrected_label ?? seg.classification_label ?? "main_explanation";
+                const activeTopicNum = edit.assigned_topic_number ?? seg.assigned_topic_number ?? "";
+                return (
+                  <div
+                    key={seg.id}
+                    className="p-2.5 rounded-lg border border-slate-100 hover:bg-blue-50/40 flex flex-col gap-2"
+                  >
+                    <div className="flex items-start gap-3 cursor-pointer" onClick={() => seekTo(seg.start_time)}>
+                      <span className="font-mono text-xs text-blue-600 shrink-0 pt-0.5">
+                        {formatDuration(seg.start_time)}
+                      </span>
+                      <div className="flex-1">
+                        <p className="text-sm text-navy-900">{seg.text}</p>
+                        {seg.human_corrected_label && seg.human_corrected_label !== seg.classification_label && (
+                          <p className="text-[11px] text-emerald-700 font-medium mt-0.5">
+                            Original AI: {seg.classification_label} → Human Corrected: {seg.human_corrected_label}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pl-12 text-[11px]">
+                      <select
+                        value={activeLabel}
+                        onChange={(e) =>
+                          setSegmentEdits((prev) => ({
+                            ...prev,
+                            [seg.segment_index]: {
+                              ...(prev[seg.segment_index] || { segment_index: seg.segment_index }),
+                              classification_label: e.target.value,
+                            },
+                          }))
+                        }
+                        className="border border-slate-300 rounded px-2 py-0.5 bg-white text-slate-700 font-semibold"
+                      >
+                        {[
+                          "greeting",
+                          "welcome_message",
+                          "teacher_introduction",
+                          "learning_objectives",
+                          "lesson_introduction",
+                          "main_explanation",
+                          "diagram_explanation",
+                          "examples",
+                          "questions",
+                          "revision",
+                          "summary",
+                          "conclusion",
+                          "outro",
+                        ].map((lbl) => (
+                          <option key={lbl} value={lbl}>{lbl}</option>
+                        ))}
+                      </select>
+                      {topicsForm.length > 0 && (
+                        <select
+                          value={activeTopicNum}
+                          onChange={(e) =>
+                            setSegmentEdits((prev) => ({
+                              ...prev,
+                              [seg.segment_index]: {
+                                ...(prev[seg.segment_index] || { segment_index: seg.segment_index }),
+                                assigned_topic_number: e.target.value ? Number(e.target.value) : null,
+                              },
+                            }))
+                          }
+                          className="border border-slate-300 rounded px-2 py-0.5 bg-white text-slate-700"
+                        >
+                          <option value="">Map to Topic...</option>
+                          {topicsForm.map((t) => (
+                            <option key={t.topic_number} value={t.topic_number}>
+                              Topic #{t.topic_number}: {t.title.slice(0, 28)}
+                            </option>
+                          ))}
+                        </select>
                       )}
                       {seg.classification_reason && (
-                        <span className="text-[11px] text-slate-400 truncate">{seg.classification_reason}</span>
+                        <span className="text-slate-400 truncate max-w-xs">{seg.classification_reason}</span>
                       )}
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
 
         <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-          <h3 className="text-base font-semibold text-navy-900">AI Evidence & Revision History</h3>
+          <h3 className="text-base font-semibold text-navy-900">AI Evidence, Feedback Context & History</h3>
+          {report.ai_evidence && (
+            <div className="text-xs space-y-1 p-3 rounded-lg bg-blue-50/70 border border-blue-200">
+              <p className="font-semibold text-navy-900">
+                Feedback Learning: {report.ai_evidence.feedback_learning_enabled === false ? "Disabled" : "Active"} ({report.ai_evidence.feedback_examples_used || 0} example(s) supplied)
+              </p>
+              <p className="text-slate-600">
+                Qwen3 Weights Modified: <strong>{report.ai_evidence.model_weights_modified ? "Yes" : "No (Base Weights Unchanged)"}</strong>
+              </p>
+              {(report.ai_evidence.feedback_corrections_applied || []).length > 0 && (
+                <div className="pt-1 flex flex-wrap gap-1">
+                  {report.ai_evidence.feedback_corrections_applied.map((fc) => (
+                    <span key={fc.correction_id} className="px-2 py-0.5 rounded bg-white border border-blue-200 font-mono text-[10px]">
+                      {fc.correction_id} ({fc.field_name}, score={fc.relevance_score})
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {report.validation_report && (
             <div className="text-xs space-y-1 p-3 rounded-lg bg-slate-50 border border-slate-200">
               <p className="font-semibold text-navy-900">

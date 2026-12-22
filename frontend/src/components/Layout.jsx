@@ -7,6 +7,7 @@ import {
   Settings,
   Clock,
   Upload,
+  Brain,
 } from "lucide-react";
 
 export function Layout({ activePage, onNavigate, onOpenImport, children }) {
@@ -15,7 +16,8 @@ export function Layout({ activePage, onNavigate, onOpenImport, children }) {
     { id: "videos", label: "Videos & Timestamps", icon: Film },
     { id: "batches", label: "Batch Processing", icon: Layers },
     { id: "evaluation", label: "Accuracy Evaluation", icon: Target },
-    { id: "settings", label: "AI Providers", icon: Settings },
+    { id: "feedback", label: "Feedback & Learning", icon: Brain },
+    { id: "settings", label: "Local AI Settings", icon: Settings },
   ];
 
   return (

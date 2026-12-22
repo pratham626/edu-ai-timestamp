@@ -6,6 +6,7 @@ import { VideosPage } from "./pages/VideosPage";
 import { VideoReportPage } from "./pages/VideoReportPage";
 import { BatchesPage } from "./pages/BatchesPage";
 import { EvaluationPage } from "./pages/EvaluationPage";
+import { FeedbackLearningPage } from "./pages/FeedbackLearningPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
       )}
       {page === "batches" && <BatchesPage key={`batches-${refreshTick}`} />}
       {page === "evaluation" && <EvaluationPage />}
+      {page === "feedback" && <FeedbackLearningPage />}
       {page === "settings" && <SettingsPage />}
 
       <ImportModal

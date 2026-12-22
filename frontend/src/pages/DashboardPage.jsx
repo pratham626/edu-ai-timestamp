@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Gauge,
   Hourglass,
+  Brain,
 } from "lucide-react";
 import { api, formatDuration } from "../api/client";
 import { StatCard } from "../components/StatCard";
@@ -59,7 +60,7 @@ export function DashboardPage({ onNavigate }) {
         <div>
           <h2 className="text-2xl font-bold text-navy-900">Processing Overview (100% Local)</h2>
           <p className="text-sm text-slate-500">
-            Zero paid APIs • Local FFmpeg + faster-whisper + PySceneDetect + OpenCV + Optional Ollama
+            Zero-Cost Local-Only Pipeline • FFmpeg + Silero VAD + faster-whisper + PySceneDetect + OpenCV + LM Studio / llama.cpp
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -135,6 +136,26 @@ export function DashboardPage({ onNavigate }) {
                 style={{ width: `${Math.min(100, stats.overall_progress_percent)}%` }}
               />
             </div>
+          </div>
+
+          <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-lg bg-blue-600 text-white shrink-0">
+                <Brain className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-navy-900">Feedback & Learning Centre</h3>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Manual corrections are stored permanently in SQLite and retrieved as local contextual examples for Qwen3 without modifying base model weights.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => onNavigate("feedback")}
+              className="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shrink-0"
+            >
+              Open Feedback & Learning Centre
+            </button>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

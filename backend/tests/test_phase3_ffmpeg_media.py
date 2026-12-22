@@ -15,8 +15,9 @@ def test_ffmpeg_probe_extract_vad_and_scenedetect(sample_mp4, tmp_path):
     assert 5.5 <= audio_info["wav_duration_seconds"] <= 6.5
 
     vad = detect_silence_and_speech_activity(wav_out, noise_threshold_db=-35.0, min_silence_duration=0.7)
+    assert vad["vad_engine"] == "silero_vad"
     assert len(vad["silence_intervals"]) >= 1
-    assert len(vad["speech_intervals"]) >= 1
+    assert len(vad["audio_activity_intervals"]) >= 1
 
     frames_dir = tmp_path / "frames"
     scene_res = analyze_video_scenes_and_frames(sample_mp4, frames_dir, scene_threshold=27.0, max_frames=8)

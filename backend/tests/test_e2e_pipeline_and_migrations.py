@@ -20,9 +20,11 @@ def test_local_settings_and_runtime_status(client):
     r = client.get("/api/v1/settings/providers")
     assert r.status_code == 200
     body = r.json()
-    assert body["local_runtime"]["mode"] == "100% Local (Zero Paid APIs)"
+    assert body["local_runtime"]["mode"] == "100% Local-Only AI (Zero Cloud Providers)"
     assert body["local_runtime"]["ffmpeg_available"] is True
     assert body["local_runtime"]["faster_whisper_available"] is True
+    assert body["local_runtime"]["silero_vad_available"] is True
+    assert body["local_provider_priority"] == ["lm_studio", "llama_cpp", "rule_based"]
     assert "videos" in body["local_runtime"]["storage_paths"]
     assert "reports" in body["local_runtime"]["storage_paths"]
 
@@ -36,8 +38,7 @@ def test_local_settings_and_runtime_status(client):
 
 
 def test_end_to_end_local_pipeline_with_real_media_and_local_artifacts(client, sample_mp4, monkeypatch):
-    monkeypatch.setenv("LLM_PROVIDER", "rule_based")
-    monkeypatch.setenv("VISION_PROVIDER", "opencv_local")
+    monkeypatch.setenv("LOCAL_AI_PRIORITY", "rule_based")
     from app.core.config import get_settings
     get_settings.cache_clear()
 
@@ -53,7 +54,7 @@ def test_end_to_end_local_pipeline_with_real_media_and_local_artifacts(client, s
     video_uid = video_info["video_uid"]
     assert 5.5 <= video_info["duration_seconds"] <= 6.5
 
-    # Run full real local pipeline (FFmpeg + VAD + faster-whisper + OpenCV + PySceneDetect + Rule-based fallback)
+    # Run full real local pipeline (FFmpeg + Silero VAD + faster-whisper + OpenCV + PySceneDetect + Rule-based fallback)
     proc_resp = client.post(f"/api/v1/videos/{video_id}/process?sync=true")
     assert proc_resp.status_code == 200
     assert proc_resp.json()["status"] == "completed"

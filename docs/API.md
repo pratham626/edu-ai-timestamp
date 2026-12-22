@@ -44,10 +44,24 @@ Base URL: `/api/v1` (Interactive OpenAPI docs available at `/docs` and `/redoc`)
 - `GET /api/v1/exports/json?mode=...` — JSON export.
 - `GET /api/v1/exports/videos/{video_id}/youtube` — YouTube-ready chapter timestamp description.
 
-## AI Provider Settings
-- `GET /api/v1/settings/providers` — Active provider selections, processing parameters, and boolean API key availability flags (secrets are never returned).
-- `PUT /api/v1/settings/providers` — Update transcription, LLM, vision, language, and pipeline parameters.
+## Local AI Settings
+- `GET /api/v1/settings/providers` — Active local-only configuration (`lm_studio`, `llama_cpp`, `rule_based`), Faster-Whisper/Silero VAD/FFmpeg runtime status, and local storage paths.
+- `PUT /api/v1/settings/providers` — Update local transcription, LM Studio/llama.cpp localhost URLs, GGUF paths, and pipeline parameters (external/cloud hosts and cloud providers are rejected with HTTP 400).
 
 ## Accuracy Evaluation
 - `POST /api/v1/evaluation/run` — Compare AI predictions against ground truth (50+ videos) to measure intro/main/outro error in seconds, topic boundary accuracy, and manual review percentage.
 - `GET /api/v1/evaluation/sample-dataset` — Retrieve the 50-video ground truth evaluation template.
+
+## Continuous Feedback Learning & Optional LoRA Prep (`100% Local`)
+- `GET /api/v1/feedback/summary` — Counts (total, validated, pending, reused, category breakdown), SQLite DB size, Qwen3 model/version info, holdout accuracy snapshot, and separate statuses A–D (distinguishing contextual feedback learning from actual model weight fine-tuning).
+- `GET /api/v1/feedback/corrections` — Paginated/filterable `user_corrections` list preserving both original AI predictions and human corrections.
+- `PATCH /api/v1/feedback/corrections/{correction_id}` — Edit corrected value, reason, validation status, or train/holdout split without modifying `original_ai_prediction` or history.
+- `POST /api/v1/feedback/corrections/{correction_id}/validate` — Mark a correction as validated.
+- `POST /api/v1/feedback/corrections/{correction_id}/reject` — Mark a correction as rejected while preserving audit history.
+- `POST /api/v1/feedback/corrections/detect-contradictions` — Scan and flag conflicting feedback entries.
+- `PUT /api/v1/feedback/config` — Configure contextual feedback retrieval (`feedback_learning_enabled`, `feedback_max_examples`, `feedback_require_validated`).
+- `POST /api/v1/feedback/preview-retrieval` — Preview relevant feedback matches for a candidate transcript and metadata.
+- `POST /api/v1/feedback/evaluation/run` & `POST /api/v1/feedback/evaluation/auto-split` — Holdout accuracy evaluation (Original AI vs Corrected Ground Truth vs Post-Feedback Predictions).
+- `GET /api/v1/feedback/lora/hardware-check` — Local CPU/RAM/disk/CUDA compatibility check before LoRA training.
+- `POST /api/v1/feedback/lora/prepare-preview` & `POST /api/v1/feedback/lora/export` — Deduplicate, filter conflicts/incomplete rows, preview, manually approve, and export ChatML JSONL (`train.jsonl` + `validation.jsonl`) locally.
+- `POST /api/v1/feedback/lora/train` — Safety-gated optional LoRA launcher (refuses unsafe runs on CPU-only / low-RAM machines without touching Qwen3 weights).

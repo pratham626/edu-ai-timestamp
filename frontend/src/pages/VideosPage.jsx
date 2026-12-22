@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Search, Upload, RefreshCw, Play, AlertTriangle } from "lucide-react";
+import { Search, Upload, RefreshCw, Play, AlertTriangle, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import { VideoTable } from "../components/VideoTable";
 import { ExportMenu } from "../components/ExportMenu";
@@ -12,6 +12,10 @@ export function VideosPage({ onViewReport, onOpenImport, onNavigateSettings }) {
   const [loading, setLoading] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [banner, setBanner] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [deleteSourceFile, setDeleteSourceFile] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [configError, setConfigError] = useState("");
 
   const [filters, setFilters] = useState({
@@ -114,6 +118,48 @@ export function VideosPage({ onViewReport, onOpenImport, onNavigateSettings }) {
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await api.deleteVideo(deleteTarget.id, { deleteSourceFile });
+      setSelectedIds((prev) => prev.filter((id) => id !== deleteTarget.id));
+      setBanner(
+        res.source_file_deleted
+          ? `Deleted "${deleteTarget.title || deleteTarget.filename}" from catalog and removed source file.`
+          : `Removed "${deleteTarget.title || deleteTarget.filename}" from catalog. Original source video file was preserved on disk.`
+      );
+      setDeleteTarget(null);
+      setDeleteSourceFile(false);
+      await loadData();
+    } catch (err) {
+      setBanner(`Delete failed: ${err.message}`);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleConfirmBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    setDeleting(true);
+    try {
+      const res = await api.deleteBulkVideos(selectedIds, { deleteSourceFiles: deleteSourceFile });
+      setBanner(
+        res.source_files_deleted > 0
+          ? `Deleted ${res.deleted_count} video(s) from catalog (${res.source_files_deleted} source file(s) removed, ${res.source_files_preserved} preserved).`
+          : `Removed ${res.deleted_count} video(s) from catalog. Original source video files were preserved on disk.`
+      );
+      setSelectedIds([]);
+      setBulkDeleteOpen(false);
+      setDeleteSourceFile(false);
+      await loadData();
+    } catch (err) {
+      setBanner(`Bulk delete failed: ${err.message}`);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const pendingPlusFailedCount = (stats?.pending_videos || 0) + (stats?.failed_videos || 0);
 
   return (
@@ -135,14 +181,27 @@ export function VideosPage({ onViewReport, onOpenImport, onNavigateSettings }) {
             Analyze All Pending/Failed ({pendingPlusFailedCount})
           </button>
           {selectedIds.length > 0 && (
-            <button
-              disabled={bulkBusy}
-              onClick={() => handleBulkAnalyze({ onlySelected: true, includeFailed: true })}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 disabled:opacity-40"
-            >
-              <Play className="w-4 h-4" />
-              Analyze Selected ({selectedIds.length})
-            </button>
+            <>
+              <button
+                disabled={bulkBusy}
+                onClick={() => handleBulkAnalyze({ onlySelected: true, includeFailed: true })}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 disabled:opacity-40"
+              >
+                <Play className="w-4 h-4" />
+                Analyze Selected ({selectedIds.length})
+              </button>
+              <button
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteSourceFile(false);
+                  setBulkDeleteOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 disabled:opacity-40"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete Selected ({selectedIds.length})
+              </button>
+            </>
           )}
           <button
             onClick={onOpenImport}
@@ -271,8 +330,100 @@ export function VideosPage({ onViewReport, onOpenImport, onNavigateSettings }) {
         onViewReport={onViewReport}
         onApprove={handleApprove}
         onReprocess={handleReprocess}
+        onDelete={(row) => {
+          setDeleteSourceFile(false);
+          setDeleteTarget(row);
+        }}
         onPageChange={(page) => setFilters((f) => ({ ...f, page }))}
       />
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
+            <h3 className="text-lg font-bold text-navy-900">Remove Video from Catalog?</h3>
+            <p className="text-sm text-slate-600">
+              You are about to remove <strong>{deleteTarget.title || deleteTarget.filename}</strong> (
+              <span className="font-mono text-xs">{deleteTarget.external_id || deleteTarget.video_uid}</span>) and its
+              associated timestamps, topics, and review records from the database catalog.
+            </p>
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+              <p className="font-medium">Original source video files are preserved on disk by default.</p>
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={deleteSourceFile}
+                  onChange={(e) => setDeleteSourceFile(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>Also permanently delete the original source video file from disk (cannot be undone).</span>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteSourceFile(false);
+                }}
+                className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-navy-900 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Delete Video"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {bulkDeleteOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
+            <h3 className="text-lg font-bold text-navy-900">
+              Delete {selectedIds.length} Selected Video(s)?
+            </h3>
+            <p className="text-sm text-slate-600">
+              You are about to remove <strong>{selectedIds.length} selected video(s)</strong> and their associated
+              timestamps, topics, and review records from the database catalog.
+            </p>
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+              <p className="font-medium">Original source video files are preserved on disk by default.</p>
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={deleteSourceFile}
+                  onChange={(e) => setDeleteSourceFile(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>Also permanently delete the original source video files from disk (cannot be undone).</span>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                disabled={deleting}
+                onClick={() => {
+                  setBulkDeleteOpen(false);
+                  setDeleteSourceFile(false);
+                }}
+                className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-navy-900 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={deleting}
+                onClick={handleConfirmBulkDelete}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : `Delete ${selectedIds.length} Video(s)`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

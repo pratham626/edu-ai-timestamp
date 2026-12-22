@@ -8,12 +8,11 @@ class EduStampError(Exception):
 
 
 class ConfigurationRequirementError(EduStampError):
-    """Raised when a required external AI provider, API key, or binary is missing."""
+    """Raised when a required local tool or binary (e.g. FFmpeg, faster-whisper) is missing."""
 
     def __init__(self, provider: str, requirement: str, stage: str):
         msg = (
-            f"Configuration required for {stage} ({provider}): {requirement}. "
-            "Configure this in Settings or environment variables (.env)."
+            f"Local configuration required for {stage} ({provider}): {requirement}."
         )
         super().__init__(msg, code="CONFIGURATION_REQUIRED")
         self.provider = provider
@@ -35,13 +34,8 @@ class ValidationError(EduStampError):
         super().__init__(message, code="VALIDATION_ERROR")
 
 
-class RateLimitError(EduStampError):
-    """Raised when an external AI provider returns a rate-limit error."""
+class LocalOnlyPolicyError(EduStampError):
+    """Raised when any cloud AI provider or non-localhost AI endpoint is requested."""
 
-    def __init__(self, provider: str, retry_after: float = 10.0):
-        super().__init__(
-            f"Rate limit exceeded for provider '{provider}'. Retry after {retry_after}s.",
-            code="RATE_LIMIT_EXCEEDED",
-        )
-        self.provider = provider
-        self.retry_after = retry_after
+    def __init__(self, message: str):
+        super().__init__(message, code="LOCAL_ONLY_POLICY_VIOLATION")

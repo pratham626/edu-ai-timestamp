@@ -87,11 +87,11 @@ def test_human_review_preserves_original_ai_baseline(client, test_db):
 def test_excel_3_sheets_csv_json_and_youtube_exports(client, test_db):
     v = _seed_completed_video(test_db)
 
-    # 3-sheet Excel
+    # Excel workbook with Video Summary, Section Breakdown (INTRO/MAIN CONTENT/OUTRO), Topic Timestamps, Processing Status
     rx = client.get("/api/v1/exports/excel?mode=completed")
     assert rx.status_code == 200
     wb = openpyxl.load_workbook(BytesIO(rx.content))
-    assert wb.sheetnames == ["Video Summary", "Topic Timestamps", "Processing Status"]
+    assert wb.sheetnames == ["Video Summary", "Section Breakdown", "Topic Timestamps", "Processing Status"]
     ws1 = wb["Video Summary"]
     headers = [c.value for c in ws1[1]]
     for required_col in [
@@ -103,6 +103,15 @@ def test_excel_3_sheets_csv_json_and_youtube_exports(client, test_db):
     ]:
         assert required_col in headers
     assert ws1.cell(row=2, column=1).value == "EXT-100"
+
+    ws_sec = wb["Section Breakdown"]
+    sec_headers = [c.value for c in ws_sec[1]]
+    assert sec_headers == [
+        "Video Name", "Video ID", "Section Type", "Topic Title",
+        "Start Time", "End Time", "Duration", "AI Confidence",
+    ]
+    sec_types = [ws_sec.cell(row=r, column=3).value for r in range(2, ws_sec.max_row + 1)]
+    assert sec_types == ["INTRO", "MAIN CONTENT", "MAIN CONTENT", "OUTRO"]
 
     ws2 = wb["Topic Timestamps"]
     t_headers = [c.value for c in ws2[1]]
@@ -121,3 +130,42 @@ def test_excel_3_sheets_csv_json_and_youtube_exports(client, test_db):
     assert ryt.status_code == 200
     assert "Introduction" in ryt.text
     assert "Definition of Photosynthesis" in ryt.text
+
+
+def test_delete_video_preserves_source_file_by_default(client, test_db, tmp_path):
+    media_file = tmp_path / "keep_me.mp4"
+    media_file.write_bytes(b"fake-video-content")
+    v = _seed_completed_video(test_db, uid="VID-DEL-01", name="keep_me.mp4")
+    v.storage_path = str(media_file)
+    test_db.commit()
+
+    rd = client.delete(f"/api/v1/videos/{v.id}")
+    assert rd.status_code == 200
+    body = rd.json()
+    assert body["deleted"] is True
+    assert body["source_file_deleted"] is False
+    assert body["source_file_preserved"] is True
+    assert media_file.exists()
+
+
+def test_bulk_delete_videos_preserves_source_files_by_default(client, test_db, tmp_path):
+    f1 = tmp_path / "bulk1.mp4"
+    f2 = tmp_path / "bulk2.mp4"
+    f1.write_bytes(b"v1")
+    f2.write_bytes(b"v2")
+    v1 = _seed_completed_video(test_db, uid="VID-BD-01", name="bulk1.mp4")
+    v2 = _seed_completed_video(test_db, uid="VID-BD-02", name="bulk2.mp4")
+    v1.storage_path = str(f1)
+    v2.storage_path = str(f2)
+    test_db.commit()
+
+    res = client.post(
+        "/api/v1/videos/delete-bulk",
+        json={"video_ids": [v1.id, v2.id], "delete_source_files": False},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["deleted_count"] == 2
+    assert body["source_files_deleted"] == 0
+    assert body["source_files_preserved"] == 2
+    assert f1.exists() and f2.exists()

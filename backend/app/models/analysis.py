@@ -44,10 +44,12 @@ class TranscriptSegment(Base):
     avg_logprob: Mapped[float | None] = mapped_column(Float, nullable=True)
     no_speech_prob: Mapped[float | None] = mapped_column(Float, nullable=True)
 
-    # Stage B classification
+    # Stage B classification (original AI prediction preserved; human edits recorded separately)
     classification_label: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     classification_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     classification_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    human_corrected_label: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    assigned_topic_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     transcript: Mapped["Transcript"] = relationship("Transcript", back_populates="segments")
 

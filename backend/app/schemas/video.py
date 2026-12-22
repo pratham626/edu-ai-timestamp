@@ -10,6 +10,7 @@ class VideoBase(BaseModel):
     subject: Optional[str] = None
     chapter: Optional[str] = None
     language: Optional[str] = "en"
+    medium: Optional[str] = None
 
 
 class VideoCreate(VideoBase):
@@ -33,6 +34,7 @@ class VideoSummaryRow(BaseModel):
     subject: Optional[str] = None
     chapter: Optional[str] = None
     language: Optional[str] = None
+    medium: Optional[str] = None
     duration_seconds: Optional[float] = None
     intro_duration: Optional[float] = None
     main_content_duration: Optional[float] = None
@@ -91,3 +93,8 @@ class BulkProcessRequest(BaseModel):
     force_retranscribe: bool = False
     batch_size: int = Field(default=25, ge=1, le=500)
     worker_concurrency: int = Field(default=2, ge=1, le=16)
+
+
+class BulkDeleteRequest(BaseModel):
+    video_ids: List[int] = Field(..., min_length=1)
+    delete_source_files: bool = False

@@ -13,6 +13,8 @@ class TranscriptSegmentOut(BaseModel):
     classification_label: Optional[str] = None
     classification_confidence: Optional[float] = None
     classification_reason: Optional[str] = None
+    human_corrected_label: Optional[str] = None
+    assigned_topic_number: Optional[int] = None
 
 
 class TranscriptOut(BaseModel):
@@ -45,6 +47,10 @@ class BoundarySection(BaseModel):
     duration: float = 0.0
     present: bool = True
     label: Optional[str] = None
+    detection_status: str = "not_detected"
+    confidence: Optional[float] = None
+    uncertain: bool = False
+    evidence: List[str] = []
 
 
 class VideoReportResponse(BaseModel):

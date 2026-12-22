@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings for 100% local zero-paid-API execution."""
+    """Application settings strictly enforcing 100% local-only AI execution."""
 
     model_config = SettingsConfigDict(
         env_file=("../.env", ".env"),
@@ -13,21 +13,29 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "EduStamp AI (Local Edition)"
+    APP_NAME: str = "EduStamp AI (Local-Only Edition)"
     APP_ENV: str = "local"
     DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"
     SECRET_KEY: str = "local-edustamp-key"
 
-    # SQLite default; PostgreSQL optional upgrade via DATABASE_URL
+    # Local-only AI inference priority: LM Studio -> llama.cpp -> Rule-Based Engine
+    LOCAL_AI_PRIORITY: str = "lm_studio,llama_cpp,rule_based"
+    LM_STUDIO_BASE_URL: str = "http://127.0.0.1:1234"
+    LM_STUDIO_MODEL: str = "qwen3-4b"
+    LLAMA_CPP_BASE_URL: str = "http://127.0.0.1:8080"
+    LLAMA_CPP_MODEL: str = "qwen3-4b-instruct-q4_k_m.gguf"
+    LLAMA_CPP_MODEL_PATH: str = ""
+
+    # SQLite default; PostgreSQL optional local upgrade via DATABASE_URL
     DATABASE_URL: str = "sqlite:///./edustamp_dev.db"
 
-    # Optional Celery/Redis (unused in local worker-pool mode unless Redis is running)
+    # Optional local Celery/Redis
     REDIS_URL: str = "redis://localhost:6379/0"
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/1"
 
-    # Configurable local storage directories
+    # Local Storage Folders (all videos, audio, transcripts, reports, logs stay on disk)
     STORAGE_BACKEND: str = "local"
     LOCAL_STORAGE_PATH: str = "./storage"
     VIDEOS_DIR: str = ""
@@ -37,24 +45,21 @@ class Settings(BaseSettings):
     LOGS_DIR: str = ""
     FRAMES_DIR: str = ""
     EXPORTS_DIR: str = ""
+    TRAINING_DATASETS_DIR: str = ""
     MAX_UPLOAD_SIZE_MB: int = 4096
 
     FFMPEG_PATH: str = ""
     FFPROBE_PATH: str = ""
     FFMPEG_TIMEOUT_SECONDS: int = 600
 
-    # Local AI Providers (zero paid cloud APIs)
+    # Local Speech Transcription & Silero VAD
     TRANSCRIPTION_PROVIDER: str = "faster-whisper"
     WHISPER_MODEL_SIZE: str = "base"
-    WHISPER_DEVICE: str = "auto"  # auto, cpu, cuda
-    WHISPER_COMPUTE_TYPE: str = "auto"  # auto, int8, float16
+    WHISPER_DEVICE: str = "auto"
+    WHISPER_COMPUTE_TYPE: str = "auto"
 
-    LLM_PROVIDER: str = "ollama"  # ollama or rule_based (auto-falls back to rule_based if Ollama unavailable)
-    LLM_MODEL: str = "qwen2.5:7b"
-    OLLAMA_BASE_URL: str = "http://127.0.0.1:11434"
-
-    VISION_PROVIDER: str = "opencv_local"  # opencv_local or ollama
-    VISION_MODEL: str = "llava"
+    # Local Visual Analysis (PySceneDetect + OpenCV)
+    VISION_PROVIDER: str = "opencv_local"
 
     DEFAULT_BATCH_SIZE: int = 25
     DEFAULT_WORKER_CONCURRENCY: int = 2
@@ -65,6 +70,10 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> List[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
+    @property
+    def local_ai_priority_list(self) -> List[str]:
+        return [p.strip() for p in self.LOCAL_AI_PRIORITY.split(",") if p.strip()]
 
     def _resolve_dir(self, override: str, default_sub: str) -> Path:
         root = Path(self.LOCAL_STORAGE_PATH)
@@ -105,6 +114,10 @@ class Settings(BaseSettings):
     @property
     def exports_dir(self) -> Path:
         return self._resolve_dir(self.EXPORTS_DIR, "exports")
+
+    @property
+    def training_datasets_dir(self) -> Path:
+        return self._resolve_dir(self.TRAINING_DATASETS_DIR, "training_datasets")
 
 
 @lru_cache()

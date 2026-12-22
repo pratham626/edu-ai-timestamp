@@ -5,6 +5,7 @@ import {
   CheckCircle,
   RefreshCw,
   Download,
+  Trash2,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -19,6 +20,7 @@ export function VideoTable({
   onViewReport,
   onApprove,
   onReprocess,
+  onDelete,
   onPageChange,
 }) {
   const items = data?.items || [];
@@ -135,6 +137,15 @@ export function VideoTable({
                       >
                         <Download className="w-4 h-4" />
                       </a>
+                      {onDelete && (
+                        <button
+                          title="Delete from Catalog"
+                          onClick={() => onDelete(row)}
+                          className="p-1.5 rounded-lg text-red-600 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

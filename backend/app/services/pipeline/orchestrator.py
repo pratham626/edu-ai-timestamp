@@ -17,6 +17,10 @@ from app.models import (
     TranscriptSegment,
     Video,
 )
+from app.services.ai.feedback_learning_engine import (
+    record_feedback_applications,
+    retrieve_relevant_feedback,
+)
 from app.services.ai.language_utils import (
     contains_urdu_script,
     detect_spoken_language,
@@ -71,6 +75,7 @@ def process_video_pipeline(
     video: Video,
     job: Optional[ProcessingJob] = None,
     force_retranscribe: bool = False,
+    use_feedback_learning: Optional[bool] = None,
 ) -> AnalysisReport:
     """
     Execute the complete 5-stage 100% local AI analysis pipeline for a single video.
@@ -79,7 +84,6 @@ def process_video_pipeline(
     settings = get_settings()
     provider_cfg = get_active_provider_config(db)
     params = provider_cfg.get("processing_params", {})
-    ollama_url = params.get("ollama_base_url") or settings.OLLAMA_BASE_URL
     storage = get_storage_adapter(settings)
 
     start_wall = time.monotonic()
@@ -230,7 +234,7 @@ def process_video_pipeline(
             video.language = detected_lang
             db.commit()
 
-        # STAGE B: Local Educational Content Classification (Ollama or Rule-Based Fallback)
+        # STAGE B: Local Educational Content Classification (LM Studio -> llama.cpp -> Rule-Based)
         if job:
             job.current_stage = "classification"
             job.progress_percent = 50.0
@@ -242,15 +246,49 @@ def process_video_pipeline(
             "subject": video.subject,
             "chapter": video.chapter,
             "language": video.language or detected_lang,
+            "medium": video.medium,
             "detected_language": detected_lang,
             "duration_seconds": duration_seconds,
         }
+
+        feedback_enabled = (
+            use_feedback_learning
+            if use_feedback_learning is not None
+            else bool(params.get("feedback_learning_enabled", True))
+        )
+        retrieved_feedback = []
+        if feedback_enabled:
+            retrieved_feedback = retrieve_relevant_feedback(
+                db,
+                video_metadata=video_meta,
+                segments=raw_segments,
+                exclude_video_id=video.id,
+                max_examples=int(params.get("feedback_max_examples", 5)),
+                min_relevance=float(params.get("feedback_min_relevance", 0.20)),
+                require_validated=bool(params.get("feedback_require_validated", False)),
+            )
+            if retrieved_feedback:
+                _log(
+                    db,
+                    video.id,
+                    video.video_uid,
+                    job.id if job else None,
+                    "feedback_retrieval",
+                    f"Retrieved {len(retrieved_feedback)} relevant local feedback example(s) for Qwen3 context (model weights unchanged).",
+                    details={"correction_ids": [ex["correction_id"] for ex in retrieved_feedback]},
+                )
+
         classified_segments, llm_meta = classify_transcript_segments(
             segments=raw_segments,
             video_metadata=video_meta,
             provider=provider_cfg["llm_provider"],
             model_name=provider_cfg["llm_model"],
-            ollama_base_url=ollama_url,
+            priority_chain=provider_cfg["local_provider_priority"],
+            lm_studio_base_url=provider_cfg["lm_studio_base_url"],
+            llama_cpp_model=provider_cfg["llama_cpp_model"],
+            llama_cpp_base_url=provider_cfg["llama_cpp_base_url"],
+            llama_cpp_model_path=provider_cfg["llama_cpp_model_path"],
+            feedback_examples=retrieved_feedback,
         )
         if llm_meta.get("fallback_used"):
             _log(db, video.id, video.video_uid, job.id if job else None, "classification", llm_meta.get("fallback_reason") or "Rule-based fallback active", level="WARNING")
@@ -264,7 +302,7 @@ def process_video_pipeline(
                 seg_row.classification_reason = cls.get("classification_reason")
         db.commit()
 
-        # STAGE C: Local Visual Analysis (PySceneDetect + OpenCV + Optional Ollama Vision)
+        # STAGE C: Local Visual Analysis (PySceneDetect + OpenCV)
         if job:
             job.current_stage = "vision"
             job.progress_percent = 70.0
@@ -281,8 +319,6 @@ def process_video_pipeline(
             frames=scene_result.get("frames", []),
             duration_seconds=duration_seconds,
             provider=provider_cfg["vision_provider"],
-            model_name=provider_cfg["vision_model"],
-            ollama_base_url=ollama_url,
         )
 
         # STAGE D: Boundary Detection
@@ -306,7 +342,7 @@ def process_video_pipeline(
             if s["end_time"] > main_sec["start_time"] and s["start_time"] < main_sec["end_time"]
         ]
 
-        # Topic-Wise Timestamp Generation (Ollama or Local Scene/Pause/Cue Segmentation)
+        # Topic-Wise Timestamp Generation (LM Studio / llama.cpp / Local Rule-Based Segmentation)
         topics = generate_topics_from_segments(
             main_segments=main_segments,
             main_start=main_sec["start_time"],
@@ -314,10 +350,25 @@ def process_video_pipeline(
             video_metadata=video_meta,
             provider=provider_cfg["llm_provider"],
             model_name=provider_cfg["llm_model"],
-            ollama_base_url=ollama_url,
             scenes=scene_result.get("scenes", []),
             silence_intervals=vad_result.get("silence_intervals", []),
+            priority_chain=provider_cfg["local_provider_priority"],
+            lm_studio_base_url=provider_cfg["lm_studio_base_url"],
+            llama_cpp_model=provider_cfg["llama_cpp_model"],
+            llama_cpp_base_url=provider_cfg["llama_cpp_base_url"],
+            llama_cpp_model_path=provider_cfg["llama_cpp_model_path"],
+            feedback_examples=retrieved_feedback,
         )
+
+        if feedback_enabled and retrieved_feedback:
+            record_feedback_applications(
+                db,
+                video_id=video.id,
+                job_id=job.id if job else None,
+                examples=retrieved_feedback,
+                provider_used=str(llm_meta.get("provider_used") or provider_cfg["llm_provider"]),
+                applied_stage="classification_and_topics",
+            )
 
         # STAGE E: Final Validation
         if job:
@@ -370,8 +421,16 @@ def process_video_pipeline(
                     )
                 )
 
-        db.query(Topic).filter(Topic.video_id == video.id, Topic.source == "ai").update({"is_active": False})
+        # Deactivate ALL previous active AI topics cleanly before inserting fresh subdivisions (prevents duplicate rows!)
+        db.query(Topic).filter(Topic.video_id == video.id, Topic.source == "ai", Topic.is_active == True).update(
+            {"is_active": False}, synchronize_session=False
+        )
+        seen_topic_spans = set()
         for t in topics:
+            span_key = (round(float(t["start_time"]), 2), round(float(t["end_time"]), 2))
+            if span_key in seen_topic_spans:
+                continue
+            seen_topic_spans.add(span_key)
             db.add(
                 Topic(
                     video_id=video.id,
@@ -426,8 +485,21 @@ def process_video_pipeline(
         }
         report.ai_evidence = {
             "boundary_evidence": boundary_result["evidence"],
+            "section_details": boundary_result.get("section_details", {}),
             "analysis_mode": llm_meta.get("analysis_mode"),
             "fallback_used": llm_meta.get("fallback_used"),
+            "feedback_learning_enabled": feedback_enabled,
+            "feedback_examples_used": len(retrieved_feedback),
+            "feedback_corrections_applied": [
+                {
+                    "correction_id": ex["correction_id"],
+                    "field_name": ex["field_name"],
+                    "relevance_score": ex["relevance_score"],
+                    "validation_status": ex["validation_status"],
+                }
+                for ex in retrieved_feedback
+            ],
+            "model_weights_modified": False,
             "vad_summary": {
                 "speech_ratio": vad_result.get("speech_ratio"),
                 "silence_count": len(vad_result.get("silence_intervals", [])),
@@ -437,7 +509,12 @@ def process_video_pipeline(
         report.pipeline_metadata = {
             "transcription_provider": transcript_record.provider,
             "llm_provider": llm_meta.get("analysis_mode"),
+            "model_used": llm_meta.get("model_used") or provider_cfg["llm_model"],
+            "model_version": params.get("model_version", "qwen3-4b-local-v1"),
             "vision_provider": classified_frames[0].get("visual_provider", "opencv_local") if classified_frames else "opencv_local",
+            "feedback_learning_enabled": feedback_enabled,
+            "feedback_examples_used": len(retrieved_feedback),
+            "model_weights_modified": False,
             "elapsed_seconds": elapsed,
         }
 
@@ -454,7 +531,7 @@ def process_video_pipeline(
                     "outro": outro_sec,
                 },
                 topics_snapshot=topics,
-                reason=f"Local 5-stage analysis ({llm_meta.get('analysis_mode')})",
+                reason=f"Local 5-stage analysis ({llm_meta.get('analysis_mode')}; feedback_examples={len(retrieved_feedback)})",
             )
         )
 
@@ -467,6 +544,9 @@ def process_video_pipeline(
             "duration_seconds": duration_seconds,
             "analysis_mode": llm_meta.get("analysis_mode"),
             "fallback_used": llm_meta.get("fallback_used"),
+            "feedback_learning_enabled": feedback_enabled,
+            "feedback_examples_used": len(retrieved_feedback),
+            "model_weights_modified": False,
             "section_labels": section_labels,
             "boundaries": {
                 "intro": intro_sec if intro_sec else "Not Present",

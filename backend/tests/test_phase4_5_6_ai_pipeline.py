@@ -3,8 +3,8 @@ from app.services.ai.transcription import transcribe_audio
 from app.services.ai.vision_analyzer import classify_keyframes_with_vision
 
 
-def test_ollama_unavailable_falls_back_gracefully_to_rule_based_engine():
-    # Point to closed local port to verify graceful fallback when Ollama is not installed/running
+def test_local_llm_unavailable_falls_back_gracefully_to_rule_based_engine():
+    # Closed local ports simulate neither LM Studio nor llama.cpp running
     segs = [
         {"segment_index": 0, "start_time": 0.0, "end_time": 8.0, "text": "Hello everyone, welcome to our Science class."},
         {"segment_index": 1, "start_time": 8.0, "end_time": 50.0, "text": "Photosynthesis is defined as the process by which plants make food."},
@@ -14,12 +14,13 @@ def test_ollama_unavailable_falls_back_gracefully_to_rule_based_engine():
     classified, meta = classify_transcript_segments(
         segments=segs,
         video_metadata={"title": "Photosynthesis", "duration_seconds": 110.0},
-        provider="ollama",
-        model_name="qwen2.5:7b",
-        ollama_base_url="http://127.0.0.1:59999",
+        provider="lm_studio",
+        model_name="qwen3-4b",
+        lm_studio_base_url="http://127.0.0.1:59991",
+        llama_cpp_base_url="http://127.0.0.1:59992",
     )
     assert meta["fallback_used"] is True
-    assert meta["analysis_mode"] == "rule_based_fallback"
+    assert meta["provider_used"] == "rule_based"
     assert classified[0]["classification_label"] in ("greeting", "welcome_message")
     assert classified[1]["classification_label"] == "main_explanation"
     assert classified[2]["classification_label"] == "examples"

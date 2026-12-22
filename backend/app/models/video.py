@@ -57,7 +57,7 @@ class Video(Base):
     external_id: Mapped[str | None] = mapped_column(String(128), index=True, nullable=True)
     filename: Mapped[str] = mapped_column(String(512), nullable=False)
     title: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    storage_backend: Mapped[str] = mapped_column(String(32), default="local")  # local, s3
+    storage_backend: Mapped[str] = mapped_column(String(32), default="local")  # local storage only
     storage_path: Mapped[str] = mapped_column(String(1024), nullable=False)
     audio_path: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     file_hash: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
@@ -69,6 +69,7 @@ class Video(Base):
     subject: Mapped[str | None] = mapped_column(String(128), index=True, nullable=True)
     chapter: Mapped[str | None] = mapped_column(String(256), index=True, nullable=True)
     language: Mapped[str | None] = mapped_column(String(64), index=True, default="en")
+    medium: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
 
     # Measured duration & media metadata
     duration_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -99,6 +100,8 @@ class Video(Base):
     analysis_report: Mapped["AnalysisReport | None"] = relationship("AnalysisReport", back_populates="video", uselist=False, cascade="all, delete-orphan")
     reviews: Mapped[list["Review"]] = relationship("Review", back_populates="video", cascade="all, delete-orphan")
     logs: Mapped[list["ProcessingLog"]] = relationship("ProcessingLog", back_populates="video", cascade="all, delete-orphan")
+    user_corrections: Mapped[list["UserCorrection"]] = relationship("UserCorrection", back_populates="video", cascade="all, delete-orphan")
+    feedback_applications: Mapped[list["FeedbackApplication"]] = relationship("FeedbackApplication", back_populates="video", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("ix_videos_filter_combo", "class_name", "subject", "language", "processing_status", "review_status"),

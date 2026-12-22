@@ -17,7 +17,7 @@ from app.models import (
     VideoBatch,
 )
 from app.schemas.analysis import BoundarySection, TopicOut, TranscriptOut, TranscriptSegmentOut, VideoReportResponse
-from app.schemas.video import BulkProcessRequest, PaginatedVideosResponse, VideoSummaryRow, VideoUpdate
+from app.schemas.video import BulkDeleteRequest, BulkProcessRequest, PaginatedVideosResponse, VideoSummaryRow, VideoUpdate
 from app.services.ai.language_utils import get_localized_section_labels
 from app.services.media.ffmpeg_service import probe_media_metadata
 from app.services.pipeline.orchestrator import process_video_pipeline
@@ -100,6 +100,7 @@ def list_videos(
                 subject=v.subject,
                 chapter=v.chapter,
                 language=v.language,
+                medium=v.medium,
                 duration_seconds=v.duration_seconds,
                 intro_duration=rep.effective_intro_duration if rep else None,
                 main_content_duration=rep.effective_main_duration if rep else None,
@@ -158,50 +159,73 @@ def get_video_report(video_id: int, db: Session = Depends(get_db)):
     section_labels = get_localized_section_labels(detected_lang)
 
     rep = video.analysis_report
+    sec_details = ((rep.ai_evidence or {}).get("section_details") or {}) if rep else {}
+
+    def _sec_meta(key: str, present: bool) -> dict:
+        d = sec_details.get(key) or {}
+        return {
+            "detection_status": d.get("detection_status") or ("detected" if present else "not_detected"),
+            "confidence": d.get("confidence", rep.overall_confidence if (rep and present) else None),
+            "uncertain": bool(d.get("uncertain", False)),
+            "evidence": list(d.get("evidence") or ([] if present else [f"No {key.replace('_', ' ')} detected."])),
+        }
+
+    intro_ai_present = bool(rep and rep.intro_duration and rep.intro_duration > 0)
+    main_ai_present = bool(rep and rep.main_content_duration and rep.main_content_duration > 0)
+    outro_ai_present = bool(rep and rep.outro_duration and rep.outro_duration > 0)
     ai_boundaries = {
         "intro": BoundarySection(
             start_time=rep.intro_start if rep else None,
             end_time=rep.intro_end if rep else None,
             duration=rep.intro_duration if rep else 0.0,
-            present=bool(rep and rep.intro_duration and rep.intro_duration > 0),
+            present=intro_ai_present,
             label=section_labels["intro"],
+            **_sec_meta("intro", intro_ai_present),
         ),
         "main_content": BoundarySection(
             start_time=rep.main_content_start if rep else None,
             end_time=rep.main_content_end if rep else None,
             duration=rep.main_content_duration if rep else 0.0,
-            present=bool(rep and rep.main_content_duration and rep.main_content_duration > 0),
+            present=main_ai_present,
             label=section_labels["main_content"],
+            **_sec_meta("main_content", main_ai_present),
         ),
         "outro": BoundarySection(
             start_time=rep.outro_start if rep else None,
             end_time=rep.outro_end if rep else None,
             duration=rep.outro_duration if rep else 0.0,
-            present=bool(rep and rep.outro_duration and rep.outro_duration > 0),
+            present=outro_ai_present,
             label=section_labels["outro"],
+            **_sec_meta("outro", outro_ai_present),
         ),
     }
+    intro_eff_present = bool(rep and rep.effective_intro_duration and rep.effective_intro_duration > 0)
+    main_eff_present = bool(rep and rep.effective_main_duration and rep.effective_main_duration > 0)
+    outro_eff_present = bool(rep and rep.effective_outro_duration and rep.effective_outro_duration > 0)
     effective_boundaries = {
         "intro": BoundarySection(
             start_time=rep.effective_intro_start if rep else None,
             end_time=rep.effective_intro_end if rep else None,
             duration=rep.effective_intro_duration if rep else 0.0,
-            present=bool(rep and rep.effective_intro_duration and rep.effective_intro_duration > 0),
+            present=intro_eff_present,
             label=section_labels["intro"],
+            **_sec_meta("intro", intro_eff_present),
         ),
         "main_content": BoundarySection(
             start_time=rep.effective_main_start if rep else None,
             end_time=rep.effective_main_end if rep else None,
             duration=rep.effective_main_duration if rep else 0.0,
-            present=bool(rep and rep.effective_main_duration and rep.effective_main_duration > 0),
+            present=main_eff_present,
             label=section_labels["main_content"],
+            **_sec_meta("main_content", main_eff_present),
         ),
         "outro": BoundarySection(
             start_time=rep.effective_outro_start if rep else None,
             end_time=rep.effective_outro_end if rep else None,
             duration=rep.effective_outro_duration if rep else 0.0,
-            present=bool(rep and rep.effective_outro_duration and rep.effective_outro_duration > 0),
+            present=outro_eff_present,
             label=section_labels["outro"],
+            **_sec_meta("outro", outro_eff_present),
         ),
     }
 
@@ -248,6 +272,8 @@ def get_video_report(video_id: int, db: Session = Depends(get_db)):
                     classification_label=s.classification_label,
                     classification_confidence=s.classification_confidence,
                     classification_reason=s.classification_reason,
+                    human_corrected_label=s.human_corrected_label,
+                    assigned_topic_number=s.assigned_topic_number,
                 )
                 for s in transcript_row.segments
             ],
@@ -273,6 +299,7 @@ def get_video_report(video_id: int, db: Session = Depends(get_db)):
             "subject": video.subject,
             "chapter": video.chapter,
             "language": video.language,
+            "medium": video.medium,
             "duration_seconds": video.duration_seconds,
             "fps": video.fps,
             "resolution": video.resolution,
@@ -360,6 +387,7 @@ def trigger_video_processing(
     background_tasks: BackgroundTasks,
     sync: bool = Query(False),
     force_retranscribe: bool = Query(False),
+    use_feedback: Optional[bool] = Query(None),
     db: Session = Depends(get_db),
 ):
     video = db.query(Video).filter(Video.id == video_id).first()
@@ -387,7 +415,13 @@ def trigger_video_processing(
 
     if sync:
         try:
-            process_video_pipeline(db, video, job=job, force_retranscribe=force_retranscribe)
+            process_video_pipeline(
+                db,
+                video,
+                job=job,
+                force_retranscribe=force_retranscribe,
+                use_feedback_learning=use_feedback,
+            )
             return {"status": "completed", "video_id": video.id, "job_id": job.id}
         except ConfigurationRequirementError as exc:
             raise HTTPException(status_code=424, detail=exc.message)
@@ -457,11 +491,76 @@ def process_bulk_videos(payload: BulkProcessRequest, db: Session = Depends(get_d
     }
 
 
+@router.post("/delete-bulk")
+def delete_bulk_videos(payload: BulkDeleteRequest, db: Session = Depends(get_db)):
+    """
+    Delete multiple selected videos from the catalog in one operation.
+    Preserves original source video files on disk by default unless delete_source_files=true.
+    """
+    videos = db.query(Video).filter(Video.id.in_(payload.video_ids)).all()
+    if not videos:
+        return {
+            "deleted_count": 0,
+            "deleted_ids": [],
+            "source_files_deleted": 0,
+            "source_files_preserved": 0,
+        }
+
+    storage = get_storage_adapter()
+    deleted_ids = []
+    source_deleted = 0
+    for video in videos:
+        if payload.delete_source_files and video.storage_path:
+            try:
+                lp = storage.resolve_local_path(video.storage_path)
+                if lp.exists():
+                    lp.unlink()
+                    source_deleted += 1
+            except Exception:
+                pass
+        deleted_ids.append(video.id)
+        db.delete(video)
+
+    db.commit()
+    return {
+        "deleted_count": len(deleted_ids),
+        "deleted_ids": deleted_ids,
+        "source_files_deleted": source_deleted,
+        "source_files_preserved": len(deleted_ids) - source_deleted,
+    }
+
+
 @router.delete("/{video_id}")
-def delete_video(video_id: int, db: Session = Depends(get_db)):
+def delete_video(
+    video_id: int,
+    delete_source_file: bool = Query(False),
+    db: Session = Depends(get_db),
+):
+    """
+    Remove a video and its associated catalog records from the database.
+    Preserves the original source video file on disk by default unless delete_source_file=true.
+    """
     video = db.query(Video).filter(Video.id == video_id).first()
     if not video:
         raise HTTPException(status_code=404, detail="Video not found")
+
+    source_deleted = False
+    if delete_source_file and video.storage_path:
+        try:
+            lp = get_storage_adapter().resolve_local_path(video.storage_path)
+            if lp.exists():
+                lp.unlink()
+                source_deleted = True
+        except Exception:
+            source_deleted = False
+
+    video_name = video.title or video.filename
     db.delete(video)
     db.commit()
-    return {"deleted": True, "video_id": video_id}
+    return {
+        "deleted": True,
+        "video_id": video_id,
+        "video_name": video_name,
+        "source_file_deleted": source_deleted,
+        "source_file_preserved": not source_deleted,
+    }

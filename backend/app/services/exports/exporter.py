@@ -86,11 +86,24 @@ def _build_summary_rows(videos: List[Video]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _dedup_active_topics(topics: List[Topic]) -> List[Topic]:
+    """Return active topics sorted chronologically without duplicate identical spans."""
+    active = sorted([t for t in topics if t.is_active], key=lambda x: (x.topic_number, x.start_time, x.id or 0))
+    seen = set()
+    out: List[Topic] = []
+    for t in active:
+        key = (t.topic_number, round(float(t.start_time), 2), round(float(t.end_time), 2))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(t)
+    return out
+
+
 def _build_topic_rows(videos: List[Video]) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     for v in videos:
-        active_topics = sorted([t for t in v.topics if t.is_active], key=lambda x: x.topic_number)
-        for t in active_topics:
+        for t in _dedup_active_topics(v.topics):
             rows.append({
                 "Video ID": v.external_id or v.video_uid,
                 "Video Name": v.title or v.filename,
@@ -100,6 +113,71 @@ def _build_topic_rows(videos: List[Video]) -> List[Dict[str, Any]]:
                 "End Time": format_hhmmss(t.end_time),
                 "Duration": round(t.duration, 2),
                 "Description": t.description or "",
+            })
+    return rows
+
+
+def _build_section_breakdown_rows(videos: List[Video]) -> List[Dict[str, Any]]:
+    """
+    Build unified section rows (INTRO, MAIN CONTENT subdivisions, OUTRO) using the latest
+    effective (human-corrected if edited) timestamps and titles.
+    """
+    rows: List[Dict[str, Any]] = []
+    for v in videos:
+        rep: Optional[AnalysisReport] = v.analysis_report
+        if not rep:
+            continue
+        vid_id = v.external_id or v.video_uid
+        vid_name = v.title or v.filename
+        sec_details = (rep.ai_evidence or {}).get("section_details") or {}
+
+        if rep.effective_intro_duration and rep.effective_intro_duration > 0:
+            rows.append({
+                "Video Name": vid_name,
+                "Video ID": vid_id,
+                "Section Type": "INTRO",
+                "Topic Title": "Introduction",
+                "Start Time": format_hhmmss(rep.effective_intro_start or 0.0),
+                "End Time": format_hhmmss(rep.effective_intro_end),
+                "Duration": format_hhmmss(rep.effective_intro_duration),
+                "AI Confidence": round(float((sec_details.get("intro") or {}).get("confidence", rep.overall_confidence)), 3),
+            })
+
+        active_topics = _dedup_active_topics(v.topics)
+        if active_topics:
+            for t in active_topics:
+                rows.append({
+                    "Video Name": vid_name,
+                    "Video ID": vid_id,
+                    "Section Type": "MAIN CONTENT",
+                    "Topic Title": t.title,
+                    "Start Time": format_hhmmss(t.start_time),
+                    "End Time": format_hhmmss(t.end_time),
+                    "Duration": format_hhmmss(t.duration),
+                    "AI Confidence": round(float(t.confidence), 3) if t.confidence is not None else None,
+                })
+        elif rep.effective_main_duration and rep.effective_main_duration > 0:
+            rows.append({
+                "Video Name": vid_name,
+                "Video ID": vid_id,
+                "Section Type": "MAIN CONTENT",
+                "Topic Title": "Main Educational Content",
+                "Start Time": format_hhmmss(rep.effective_main_start or 0.0),
+                "End Time": format_hhmmss(rep.effective_main_end),
+                "Duration": format_hhmmss(rep.effective_main_duration),
+                "AI Confidence": round(float((sec_details.get("main_content") or {}).get("confidence", rep.overall_confidence)), 3),
+            })
+
+        if rep.effective_outro_duration and rep.effective_outro_duration > 0:
+            rows.append({
+                "Video Name": vid_name,
+                "Video ID": vid_id,
+                "Section Type": "OUTRO",
+                "Topic Title": "Outro / Conclusion",
+                "Start Time": format_hhmmss(rep.effective_outro_start),
+                "End Time": format_hhmmss(rep.effective_outro_end),
+                "Duration": format_hhmmss(rep.effective_outro_duration),
+                "AI Confidence": round(float((sec_details.get("outro") or {}).get("confidence", rep.overall_confidence)), 3),
             })
     return rows
 
@@ -154,6 +232,10 @@ def export_excel_workbook(
         "Video ID", "Video Name", "Topic Number", "Topic Title",
         "Start Time", "End Time", "Duration", "Description",
     ]
+    section_cols = [
+        "Video Name", "Video ID", "Section Type", "Topic Title",
+        "Start Time", "End Time", "Duration", "AI Confidence",
+    ]
     status_cols = [
         "Video ID", "Video Name", "Processing Status", "Processing Date",
         "Processing Time", "Error Message", "Review Required",
@@ -166,14 +248,17 @@ def export_excel_workbook(
             _style_worksheet(writer.sheets["Topic Timestamps"])
         else:
             df_summary = pd.DataFrame(_build_summary_rows(videos), columns=summary_cols)
+            df_sections = pd.DataFrame(_build_section_breakdown_rows(videos), columns=section_cols)
             df_topics = pd.DataFrame(_build_topic_rows(videos), columns=topic_cols)
             df_status = pd.DataFrame(_build_status_rows(videos), columns=status_cols)
 
             df_summary.to_excel(writer, sheet_name="Video Summary", index=False)
+            df_sections.to_excel(writer, sheet_name="Section Breakdown", index=False)
             df_topics.to_excel(writer, sheet_name="Topic Timestamps", index=False)
             df_status.to_excel(writer, sheet_name="Processing Status", index=False)
 
             _style_worksheet(writer.sheets["Video Summary"])
+            _style_worksheet(writer.sheets["Section Breakdown"])
             _style_worksheet(writer.sheets["Topic Timestamps"])
             _style_worksheet(writer.sheets["Processing Status"])
 
